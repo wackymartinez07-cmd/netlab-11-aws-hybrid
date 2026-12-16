@@ -1,0 +1,60 @@
+{
+  "description": "11   /   Hybrid design | Split the services\n\nAn office wants one private service path to remain usable when the other service network is unavailable.\n\nThe office needs independent access to services in two private subnets. R1 forwards the 172.20.0.0/16 aggregate to R2. R2 represents cloud-side routing and sends the office /24 back via 10.11.250.1.\n\nTest: Verify the connected routes on R2, the office return route and R1’s aggregate. During the fault, require a failed request and the missing 172.20.10.0/24 route alongside a successful second request. Return the simulation to Realtime after tracing.\n\nExpected: PC1 loaded both distinct service markers. With R2 G0/1 down, the first HTTP request failed, the trace showed R2 dropping traffic for lack of a route, and the second service still answered. Both returned on recovery and reopen.",
+  "notes": [
+    {
+      "x": 32,
+      "y": 35,
+      "text": "<table width=\"246\" cellspacing=\"0\" cellpadding=\"11\"><tr><td bgcolor=\"#142D48\" align=\"left\"><span style=\"font-size:12px;color:#77E0CD;font-weight:bold;\">FIELD LAB   /   11     HYBRID LAN</span><br><span style=\"font-size:19px;color:#FFFFFF;font-weight:bold;\">Split the services</span></td></tr><tr><td bgcolor=\"#F0F5FA\" align=\"left\"><span style=\"font-size:14px;color:#162F49;\">The office uses two private<br>service networks. One is due<br>for maintenance.</span></td></tr><tr><td bgcolor=\"#E4EFFB\" align=\"left\"><span style=\"font-size:12px;color:#135A97;font-weight:bold;\">TRY IT</span><br><span style=\"font-size:14px;color:#162F49;\">Shut R2 G0/1. Test each<br>server from PC1, then<br>restore the first subnet.</span></td></tr></table>"
+    },
+    {
+      "x": 1538,
+      "y": 38,
+      "text": "<table width=\"330\" cellspacing=\"2\" cellpadding=\"8\"><tr><td bgcolor=\"#142D48\" colspan=\"3\" align=\"left\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">SERVICE PATHS   /   R2</span></td></tr><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">G0/1</span></td><td bgcolor=\"#FCE9E3\" align=\"center\"><span style=\"font-size:13px;color:#9A3F28;font-weight:bold;\">Zone A  ×</span></td><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">SRV1</span></td></tr><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">G0/2</span></td><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#026C67;font-weight:bold;\">Zone B  →</span></td><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:13px;color:#142D48;font-weight:bold;\">SRV2</span></td></tr><tr><td bgcolor=\"#F0F5FA\" colspan=\"3\" align=\"left\"><span style=\"font-size:13px;color:#405B73;\">During the test, only the first subnet<br>loses its route. This is not a real VPN<br>or an AWS deployment.</span></td></tr></table>"
+    },
+    {
+      "x": 590,
+      "y": 32,
+      "text": "<table width=\"353\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:13px;color:#564794;font-weight:bold;\">SITE LINK   /   10.11.250.0/30</span></td></tr></table>"
+    },
+    {
+      "x": 401,
+      "y": 151,
+      "text": "<table width=\"300\" cellspacing=\"0\" cellpadding=\"7\"><tr><td bgcolor=\"#E4EFFB\" align=\"left\"><span style=\"font-size:14px;color:#135A97;font-weight:bold;\">R1   /   Office gateway</span><br><span style=\"font-size:13px;color:#162F49;\">172.20.0.0/16 via 10.11.250.2</span></td></tr></table>"
+    },
+    {
+      "x": 1071,
+      "y": 7,
+      "text": "<table width=\"328\" cellspacing=\"0\" cellpadding=\"7\"><tr><td bgcolor=\"#F0F5FA\" align=\"center\"><span style=\"font-size:14px;color:#142D48;font-weight:bold;\">R2   /   VPC routing model</span><br><span style=\"font-size:13px;color:#162F49;\">Return   10.11.10.0/24 via 10.11.250.1</span></td></tr></table>"
+    },
+    {
+      "x": 390,
+      "y": 312,
+      "text": "<table width=\"239\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#135A97;font-weight:bold;\">OFFICE   /   10.11.10.0/24</span></td></tr></table>"
+    },
+    {
+      "x": 989,
+      "y": 360,
+      "text": "<table width=\"252\" cellspacing=\"0\" cellpadding=\"7\"><tr><td bgcolor=\"#EFEAFF\" align=\"left\"><span style=\"font-size:14px;color:#564794;font-weight:bold;\">Private A   /   us-east-1a</span><br><span style=\"font-size:13px;color:#162F49;\">172.20.10.0/24   ·   R2 G0/1</span></td></tr></table>"
+    },
+    {
+      "x": 1590,
+      "y": 360,
+      "text": "<table width=\"265\" cellspacing=\"0\" cellpadding=\"7\"><tr><td bgcolor=\"#DEF5EC\" align=\"left\"><span style=\"font-size:14px;color:#026C67;font-weight:bold;\">Private B   /   us-east-1b</span><br><span style=\"font-size:13px;color:#162F49;\">172.20.20.0/24   ·   R2 G0/2</span></td></tr></table>"
+    },
+    {
+      "x": 199,
+      "y": 615,
+      "text": "<table width=\"255\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#135A97\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">Office   /   Client</span></td></tr><tr><td bgcolor=\"#E4EFFB\" align=\"center\"><span style=\"font-size:13px;color:#162F49;\">10.11.10.11/24   ·   SW1 F0/1</span></td></tr></table>"
+    },
+    {
+      "x": 804,
+      "y": 615,
+      "text": "<table width=\"255\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#564794\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">Zone A   /   Service 01</span></td></tr><tr><td bgcolor=\"#EFEAFF\" align=\"center\"><span style=\"font-size:13px;color:#162F49;\">172.20.10.10/24   ·   SW2 F0/1</span></td></tr></table>"
+    },
+    {
+      "x": 1409,
+      "y": 615,
+      "text": "<table width=\"255\" cellspacing=\"0\" cellpadding=\"6\"><tr><td bgcolor=\"#026C67\" align=\"center\"><span style=\"font-size:14px;color:#FFFFFF;font-weight:bold;\">Zone B   /   Service 02</span></td></tr><tr><td bgcolor=\"#DEF5EC\" align=\"center\"><span style=\"font-size:13px;color:#162F49;\">172.20.20.10/24   ·   SW3 F0/1</span></td></tr></table>"
+    }
+  ]
+}

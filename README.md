@@ -119,6 +119,12 @@ pt_verify_connectivity {"from_device":"PC1","to_ip":"172.20.20.10"}
 pt_web_browser {"device":"PC1","url":"http://172.20.20.10","timeout":4}
 ```
 
+### Rebuild the editable diagram
+
+The saved project already contains the office story, two zone columns and the service-path comparison. On a **fresh deployment only**, load [presentation.json](presentation.json). Pass its `description` to `pt_project_metadata`, then pass each object in `notes` directly to `pt_add_note` in order. Keep the HTML intact. The labels are not AWS resources. Update them if you change the zones or CIDRs.
+
+Layout inspiration: [AWS’s regional subnet diagram](https://docs.aws.amazon.com/images/vpc/latest/userguide/images/subnet-diagram.png). Only the private subnet columns apply to this simulation.
+
 ### Persistence and scope
 
 After all normal checks pass, call `pt_cli` with `commands=["enable","write memory"]` on R1, R2, SW1, SW2, SW3. Require IOS confirmation. Save with `pt_save_project(filename="lab.pkt", directory=<new absolute directory>, overwrite=false)`, check its nonzero size, then `pt_open_project(path=<absolute saved file>)`. Advance time, repeat the inventory and normal probes without setup, and capture `pt_screenshot(filename="netlab-11-aws-hybrid")`. Verify project identity before restoring the clean baseline.

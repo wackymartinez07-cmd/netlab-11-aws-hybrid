@@ -1,0 +1,575 @@
+{
+  "lab": "netlab-11-aws-hybrid",
+  "packetTracer": "9.0.1.0858",
+  "sha256": {
+    "build/plan.json": "19eb04eca56821261d03b042d89f5e942a9991b308e7e41f43f821f8e02aa0aa",
+    "lab.pkt": "ebec9cc32e9a8f519fdfe5b9febd58a7b6a1f9763f483f4f968fa787b57a860f",
+    "evidence/topology.png": "008b7145a260fa9c224f03514acb569fbae0c028b74ad468e5ec755128c0431a"
+  },
+  "packetBytes": 82077,
+  "devices": 8,
+  "links": 7,
+  "offline": {
+    "negativeTestsPassed": 9,
+    "secondBuildChanged": 0,
+    "validatorErrors": 0,
+    "validatorWarnings": 0,
+    "mockedTerraformTest": "Success! 1 passed, 0 failed."
+  },
+  "checks": [
+    {
+      "phase": "baseline",
+      "name": "inventory and health",
+      "source": "PTBuilder",
+      "destination": "logical workspace",
+      "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
+      "actual": {
+        "devices": 8,
+        "links": 7,
+        "implicitPowerDevices": 1,
+        "matchedPortPairs": 7,
+        "addressDifferences": [],
+        "unnumbered": [],
+        "downLinks": [],
+        "duplicateIPs": {}
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "selected routes",
+      "source": "R1",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "172.20.0.0/16",
+          "next_hop": "10.11.250.2"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "172.20.0.0/16",
+          "protocol": "S",
+          "protocol_name": "static",
+          "next_hop": "10.11.250.2",
+          "interface": null,
+          "admin_distance": 1,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "selected routes",
+      "source": "R2",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "10.11.10.0/24",
+          "next_hop": "10.11.250.1"
+        },
+        {
+          "prefix": "172.20.10.0/24",
+          "protocol": "C"
+        },
+        {
+          "prefix": "172.20.20.0/24",
+          "protocol": "C"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "10.11.10.0/24",
+          "protocol": "S",
+          "protocol_name": "static",
+          "next_hop": "10.11.250.1",
+          "interface": null,
+          "admin_distance": 1,
+          "metric": 0
+        },
+        {
+          "prefix": "172.20.10.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/1",
+          "admin_distance": 0,
+          "metric": 0
+        },
+        {
+          "prefix": "172.20.20.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/2",
+          "admin_distance": 0,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "ICMP",
+      "source": "PC1",
+      "destination": "172.20.10.10",
+      "expectation": "echo replies",
+      "actual": "PC1 → 172.20.10.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),",
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTP",
+      "source": "PC1",
+      "destination": "http://172.20.10.10",
+      "expectation": "retrieve netlab-11-SRV1",
+      "actual": {
+        "url": "http://172.20.10.10",
+        "text": "netlab-11-SRV1",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "ICMP",
+      "source": "PC1",
+      "destination": "172.20.20.10",
+      "expectation": "echo replies",
+      "actual": "PC1 → 172.20.20.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),",
+      "pass": true
+    },
+    {
+      "phase": "baseline",
+      "name": "HTTP",
+      "source": "PC1",
+      "destination": "http://172.20.20.10",
+      "expectation": "retrieve netlab-11-SRV2",
+      "actual": {
+        "url": "http://172.20.20.10",
+        "text": "netlab-11-SRV2",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "interface state",
+      "source": "R2",
+      "destination": "GigabitEthernet0/1",
+      "expectation": "administratively down",
+      "actual": [
+        "GigabitEthernet0/1     172.20.10.1     YES manual administratively down down "
+      ],
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "zone-route withdrawal",
+      "source": "R2",
+      "destination": "172.20.10.0/24",
+      "expectation": "first route gone, second zone connected",
+      "actual": [
+        {
+          "prefix": "172.20.20.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/2",
+          "admin_distance": 0,
+          "metric": 0
+        },
+        {
+          "prefix": "172.20.20.1/32",
+          "protocol": "L",
+          "protocol_name": "local",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/2",
+          "admin_distance": 0,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "ICMP",
+      "source": "PC1",
+      "destination": "172.20.20.10",
+      "expectation": "echo replies",
+      "actual": "PC1 → 172.20.20.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),",
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTP",
+      "source": "PC1",
+      "destination": "http://172.20.20.10",
+      "expectation": "retrieve netlab-11-SRV2",
+      "actual": {
+        "url": "http://172.20.20.10",
+        "text": "netlab-11-SRV2",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "first subnet unreachable",
+      "source": "PC1",
+      "destination": "172.20.10.10",
+      "expectation": "echo cannot reach SRV1; R2 has no connected path",
+      "actual": {
+        "probe": "PC1 → 172.20.10.10: NO CONNECTIVITY\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss),",
+        "drops": [
+          {
+            "device": "R2",
+            "status": "dropped",
+            "destination": "SRV1",
+            "traffic": "ICMP",
+            "reason": "The routing table does not have a route to the destination IP address. The device drops the packet."
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "phase": "fault",
+      "name": "HTTP failure",
+      "source": "PC1",
+      "destination": "172.20.10.10",
+      "expectation": "no server reply while first LAN is down",
+      "actual": "PC1 → http://172.20.10.10: no answer within 4s (right IP/DNS? HTTP on at the server? is there a route?).",
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "interface state",
+      "source": "R2",
+      "destination": "GigabitEthernet0/1",
+      "expectation": "up/up",
+      "actual": [
+        "GigabitEthernet0/1     172.20.10.1     YES manual up                    up "
+      ],
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "inventory and health",
+      "source": "PTBuilder",
+      "destination": "logical workspace",
+      "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
+      "actual": {
+        "devices": 8,
+        "links": 7,
+        "implicitPowerDevices": 1,
+        "matchedPortPairs": 7,
+        "addressDifferences": [],
+        "unnumbered": [],
+        "downLinks": [],
+        "duplicateIPs": {}
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "selected routes",
+      "source": "R1",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "172.20.0.0/16",
+          "next_hop": "10.11.250.2"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "172.20.0.0/16",
+          "protocol": "S",
+          "protocol_name": "static",
+          "next_hop": "10.11.250.2",
+          "interface": null,
+          "admin_distance": 1,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "selected routes",
+      "source": "R2",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "10.11.10.0/24",
+          "next_hop": "10.11.250.1"
+        },
+        {
+          "prefix": "172.20.10.0/24",
+          "protocol": "C"
+        },
+        {
+          "prefix": "172.20.20.0/24",
+          "protocol": "C"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "10.11.10.0/24",
+          "protocol": "S",
+          "protocol_name": "static",
+          "next_hop": "10.11.250.1",
+          "interface": null,
+          "admin_distance": 1,
+          "metric": 0
+        },
+        {
+          "prefix": "172.20.10.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/1",
+          "admin_distance": 0,
+          "metric": 0
+        },
+        {
+          "prefix": "172.20.20.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/2",
+          "admin_distance": 0,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "ICMP",
+      "source": "PC1",
+      "destination": "172.20.10.10",
+      "expectation": "echo replies",
+      "actual": "PC1 → 172.20.10.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),",
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTP",
+      "source": "PC1",
+      "destination": "http://172.20.10.10",
+      "expectation": "retrieve netlab-11-SRV1",
+      "actual": {
+        "url": "http://172.20.10.10",
+        "text": "netlab-11-SRV1",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "ICMP",
+      "source": "PC1",
+      "destination": "172.20.20.10",
+      "expectation": "echo replies",
+      "actual": "PC1 → 172.20.20.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),",
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "HTTP",
+      "source": "PC1",
+      "destination": "http://172.20.20.10",
+      "expectation": "retrieve netlab-11-SRV2",
+      "actual": {
+        "url": "http://172.20.20.10",
+        "text": "netlab-11-SRV2",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "restored",
+      "name": "startup configuration",
+      "source": "IOS",
+      "destination": "NVRAM",
+      "expectation": "all routers and switches confirm write memory",
+      "actual": [
+        [
+          "R1",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ],
+        [
+          "R2",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ],
+        [
+          "SW1",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ],
+        [
+          "SW2",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ],
+        [
+          "SW3",
+          [
+            "Building configuration...",
+            "[OK]"
+          ]
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "inventory and health",
+      "source": "PTBuilder",
+      "destination": "logical workspace",
+      "expectation": "exact models, cables and port pairs; no unexpected address drift, duplicate IPs or failed links",
+      "actual": {
+        "devices": 8,
+        "links": 7,
+        "implicitPowerDevices": 1,
+        "matchedPortPairs": 7,
+        "addressDifferences": [],
+        "unnumbered": [],
+        "downLinks": [],
+        "duplicateIPs": {}
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "selected routes",
+      "source": "R1",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "172.20.0.0/16",
+          "next_hop": "10.11.250.2"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "172.20.0.0/16",
+          "protocol": "S",
+          "protocol_name": "static",
+          "next_hop": "10.11.250.2",
+          "interface": null,
+          "admin_distance": 1,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "selected routes",
+      "source": "R2",
+      "destination": "IPv4 RIB",
+      "expectation": [
+        {
+          "prefix": "10.11.10.0/24",
+          "next_hop": "10.11.250.1"
+        },
+        {
+          "prefix": "172.20.10.0/24",
+          "protocol": "C"
+        },
+        {
+          "prefix": "172.20.20.0/24",
+          "protocol": "C"
+        }
+      ],
+      "actual": [
+        {
+          "prefix": "10.11.10.0/24",
+          "protocol": "S",
+          "protocol_name": "static",
+          "next_hop": "10.11.250.1",
+          "interface": null,
+          "admin_distance": 1,
+          "metric": 0
+        },
+        {
+          "prefix": "172.20.10.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/1",
+          "admin_distance": 0,
+          "metric": 0
+        },
+        {
+          "prefix": "172.20.20.0/24",
+          "protocol": "C",
+          "protocol_name": "connected",
+          "next_hop": null,
+          "interface": "GigabitEthernet0/2",
+          "admin_distance": 0,
+          "metric": 0
+        }
+      ],
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "ICMP",
+      "source": "PC1",
+      "destination": "172.20.10.10",
+      "expectation": "echo replies",
+      "actual": "PC1 → 172.20.10.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),",
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTP",
+      "source": "PC1",
+      "destination": "http://172.20.10.10",
+      "expectation": "retrieve netlab-11-SRV1",
+      "actual": {
+        "url": "http://172.20.10.10",
+        "text": "netlab-11-SRV1",
+        "html_bytes": 40
+      },
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "ICMP",
+      "source": "PC1",
+      "destination": "172.20.20.10",
+      "expectation": "echo replies",
+      "actual": "PC1 → 172.20.20.10: CONNECTIVITY OK\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss),",
+      "pass": true
+    },
+    {
+      "phase": "reopened",
+      "name": "HTTP",
+      "source": "PC1",
+      "destination": "http://172.20.20.10",
+      "expectation": "retrieve netlab-11-SRV2",
+      "actual": {
+        "url": "http://172.20.20.10",
+        "text": "netlab-11-SRV2",
+        "html_bytes": 40
+      },
+      "pass": true
+    }
+  ]
+}

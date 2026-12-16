@@ -1,0 +1,14 @@
+{
+  "site_cidr": "10.11.0.0/16",
+  "lan_ids": [
+    10,
+    20,
+    30
+  ],
+  "wan_count": 1,
+  "vpc_cidr": "172.20.0.0/16",
+  "zones": [
+    "us-east-1a",
+    "us-east-1b"
+  ]
+}
